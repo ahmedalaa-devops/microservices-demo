@@ -1,0 +1,84 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: dev
+
+resources:
+  - apps/adservice.yaml
+  - apps/cartservice.yaml
+  - apps/checkoutservice.yaml
+  - apps/currencyservice.yaml
+  - apps/emailservice.yaml
+  - apps/frontend.yaml
+  - apps/paymentservice.yaml
+  - apps/productcatalogservice.yaml
+  - apps/recommendationservice.yaml
+  - apps/shippingservice.yaml
+  - apps/pvcs.yaml
+  - apps/redis-cart.yaml
+  - ingress/ingress.yaml
+
+replicas:
+  - name: adservice
+    count: 1
+  - name: cartservice
+    count: 1
+  - name: checkoutservice
+    count: 1
+  - name: currencyservice
+    count: 1
+  - name: emailservice
+    count: 1
+  - name: frontend
+    count: 1
+  - name: paymentservice
+    count: 1
+  - name: productcatalogservice
+    count: 1
+  - name: recommendationservice
+    count: 1
+  - name: shippingservice
+    count: 1
+
+images:
+  - name: __REGISTRY__/adservice
+    newName: 192.168.206.150:5000/online-boutique/adservice
+    newTag: b19d3e5
+  - name: __REGISTRY__/cartservice
+    newName: 192.168.206.150:5000/online-boutique/cartservice
+    newTag: b19d3e5
+  - name: __REGISTRY__/checkoutservice
+    newName: 192.168.206.150:5000/online-boutique/checkoutservice
+    newTag: b19d3e5
+  - name: __REGISTRY__/currencyservice
+    newName: 192.168.206.150:5000/online-boutique/currencyservice
+    newTag: b19d3e5
+  - name: __REGISTRY__/emailservice
+    newName: 192.168.206.150:5000/online-boutique/emailservice
+    newTag: b19d3e5
+  - name: __REGISTRY__/frontend
+    newName: 192.168.206.150:5000/online-boutique/frontend
+    newTag: b19d3e5
+  - name: __REGISTRY__/paymentservice
+    newName: 192.168.206.150:5000/online-boutique/paymentservice
+    newTag: b19d3e5
+  - name: __REGISTRY__/productcatalogservice
+    newName: 192.168.206.150:5000/online-boutique/productcatalogservice
+    newTag: b19d3e5
+  - name: __REGISTRY__/recommendationservice
+    newName: 192.168.206.150:5000/online-boutique/recommendationservice
+    newTag: b19d3e5
+  - name: __REGISTRY__/shippingservice
+    newName: 192.168.206.150:5000/online-boutique/shippingservice
+    newTag: b19d3e5
+
+patches:
+  - target:
+      group: networking.k8s.io
+      version: v1
+      kind: Ingress
+      name: frontend
+    patch: |-
+      - op: replace
+        path: /spec/rules/0/host
+        value: shop-dev.local
