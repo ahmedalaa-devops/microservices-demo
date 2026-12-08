@@ -1,0 +1,199 @@
+
+global:
+  image:
+    registry: 192.168.206.150:5000/online-boutique
+    tag: b19d3e5
+    pullPolicy: IfNotPresent
+
+  imagePullSecrets:
+    - name: nexus-pull
+
+frontend:
+  replicaCount: 2
+
+microservices:
+  adservice:
+    containerPort: 9555
+    servicePort: 9555
+    targetPort: 9555
+    pvc: adservice-data
+    env:
+      - name: PORT
+        value: "9555"
+    resources:
+      requests:
+        cpu: 25m
+        memory: 180Mi
+      limits:
+        cpu: 400m
+        memory: 400Mi
+
+  cartservice:
+    containerPort: 7070
+    servicePort: 7070
+    targetPort: 7070
+    pvc: cartservice-data
+    env:
+      - name: REDIS_ADDR
+        value: redis-cart:6379
+    resources:
+      requests:
+        cpu: 25m
+        memory: 96Mi
+      limits:
+        cpu: 300m
+        memory: 256Mi
+
+  checkoutservice:
+    containerPort: 5050
+    servicePort: 5050
+    targetPort: 5050
+    pvc: checkoutservice-data
+    env:
+      - name: PORT
+        value: "5050"
+      - name: PRODUCT_CATALOG_SERVICE_ADDR
+        value: productcatalogservice:3550
+      - name: SHIPPING_SERVICE_ADDR
+        value: shippingservice:50051
+      - name: PAYMENT_SERVICE_ADDR
+        value: paymentservice:50051
+      - name: EMAIL_SERVICE_ADDR
+        value: emailservice:5000
+      - name: CURRENCY_SERVICE_ADDR
+        value: currencyservice:7000
+      - name: CART_SERVICE_ADDR
+        value: cartservice:7070
+    resources:
+      requests:
+        cpu: 25m
+        memory: 64Mi
+      limits:
+        cpu: 300m
+        memory: 256Mi
+
+  currencyservice:
+    containerPort: 7000
+    servicePort: 7000
+    targetPort: 7000
+    pvc: currencyservice-data
+    env:
+      - name: PORT
+        value: "7000"
+      - name: DISABLE_PROFILER
+        value: "1"
+    resources:
+      requests:
+        cpu: 25m
+        memory: 64Mi
+      limits:
+        cpu: 300m
+        memory: 256Mi
+
+  emailservice:
+    containerPort: 8080
+    servicePort: 5000
+    targetPort: 8080
+    pvc: emailservice-data
+    env:
+      - name: PORT
+        value: "8080"
+      - name: DISABLE_PROFILER
+        value: "1"
+    resources:
+      requests:
+        cpu: 25m
+        memory: 64Mi
+      limits:
+        cpu: 300m
+        memory: 256Mi
+
+  paymentservice:
+    containerPort: 50051
+    servicePort: 50051
+    targetPort: 50051
+    pvc: paymentservice-data
+    env:
+      - name: PORT
+        value: "50051"
+      - name: DISABLE_PROFILER
+        value: "1"
+    resources:
+      requests:
+        cpu: 25m
+        memory: 64Mi
+      limits:
+        cpu: 300m
+        memory: 256Mi
+
+  productcatalogservice:
+    containerPort: 3550
+    servicePort: 3550
+    targetPort: 3550
+    pvc: productcatalogservice-data
+    env:
+      - name: PORT
+        value: "3550"
+    resources:
+      requests:
+        cpu: 25m
+        memory: 64Mi
+      limits:
+        cpu: 300m
+        memory: 256Mi
+
+  recommendationservice:
+    containerPort: 8080
+    servicePort: 8080
+    targetPort: 8080
+    pvc: recommendationservice-data
+    env:
+      - name: PORT
+        value: "8080"
+      - name: PRODUCT_CATALOG_SERVICE_ADDR
+        value: productcatalogservice:3550
+      - name: DISABLE_PROFILER
+        value: "1"
+    resources:
+      requests:
+        cpu: 25m
+        memory: 220Mi
+      limits:
+        cpu: 400m
+        memory: 450Mi
+
+  shippingservice:
+    containerPort: 50051
+    servicePort: 50051
+    targetPort: 50051
+    pvc: shippingservice-data
+    env:
+      - name: PORT
+        value: "50051"
+    resources:
+      requests:
+        cpu: 25m
+        memory: 64Mi
+      limits:
+        cpu: 300m
+        memory: 256Mi
+
+redis:
+  enabled: true
+  image: redis:7-alpine
+  storage: 1Gi
+  resources:
+    requests:
+      cpu: 25m
+      memory: 64Mi
+    limits:
+      cpu: 300m
+      memory: 256Mi
+
+  initContainer:
+    image: busybox:1.36
+
+ingress:
+  enabled: true
+  className: traefik
+  host: shop-dev.local

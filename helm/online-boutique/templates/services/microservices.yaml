@@ -1,0 +1,17 @@
+
+{{- range $name, $svc := .Values.microservices }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  labels:
+    app: {{ $name }}
+spec:
+  selector:
+    app: {{ $name }}
+  ports:
+    - port: {{ $svc.servicePort }}
+      targetPort: {{ $svc.targetPort }}
+{{- end }}
+

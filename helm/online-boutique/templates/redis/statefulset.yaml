@@ -1,0 +1,100 @@
+
+{{- if .Values.redis.enabled }}
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: redis-cart
+  labels:
+    app: redis-cart
+spec:
+  serviceName: redis-cart
+  replicas: 1
+
+  persistentVolumeClaimRetentionPolicy:
+    whenDeleted: Retain
+    whenScaled: Retain
+
+  selector:
+    matchLabels:
+      app: redis-cart
+
+  template:
+    metadata:
+      labels:
+        app: redis-cart
+    spec:
+      terminationGracePeriodSeconds: 10
+
+      securityContext:
+        fsGroup: 999
+        runAsGroup: 999
+        runAsUser: 999
+        runAsNonRoot: true
+
+      initContainers:
+        - name: fix-volume-permissions
+          image: {{ .Values.redis.initContainer.image }}
+          command:
+            - sh
+            - -c
+            - chown 999:999 /data
+          securityContext:
+            runAsUser: 0
+            runAsNonRoot: false
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+              add:
+                - CHOWN
+          volumeMounts:
+            - name: data
+              mountPath: /data
+
+      containers:
+        - name: redis
+          image: {{ .Values.redis.image }}
+          args:
+            - --appendonly
+            - "yes"
+            - --save
+            - "60"
+            - "1"
+          ports:
+            - containerPort: 6379
+
+          readinessProbe:
+            tcpSocket:
+              port: 6379
+            periodSeconds: 5
+
+          livenessProbe:
+            tcpSocket:
+              port: 6379
+
+          resources:
+            {{- toYaml .Values.redis.resources | nindent 12 }}
+
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+
+          volumeMounts:
+            - name: data
+              mountPath: /data
+
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        resources:
+          requests:
+            storage: {{ .Values.redis.storage }}
+{{- end }}
+
+
