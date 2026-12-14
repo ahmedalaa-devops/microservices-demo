@@ -9,7 +9,7 @@ global:
     - name: nexus-pull
 
 frontend:
-  replicaCount: 2
+  replicaCount: 1
 
 microservices:
   adservice:
