@@ -1,0 +1,41 @@
+global:
+  scrape_interval: 30s
+  evaluation_interval: 30s
+
+alertmanager:
+  enabled: false
+
+prometheus-pushgateway:
+  enabled: false
+
+kube-state-metrics:
+  enabled: true
+
+prometheus-node-exporter:
+  enabled: true
+
+server:
+  retention: "7d"
+  retentionSize: "2GB"
+
+  persistentVolume:
+    enabled: true
+    storageClass: local-path
+    accessModes:
+      - ReadWriteOnce
+    size: 5Gi
+
+  resources:
+    requests:
+      cpu: 50m
+      memory: 100Mi
+    limits:
+      cpu: 100m
+      memory: 500Mi
+
+scrapeConfigs:
+  prometheus:
+    enabled: true
+    static_configs:
+      - targets:
+          - localhost:9090

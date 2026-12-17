@@ -49,5 +49,13 @@ datasources:
         jsonData:
           maxLines: 1000
 
+      - name: Prometheus
+        type: prometheus
+        access: proxy
+        uid: prometheus
+        url: http://prometheus-server.observability.svc.cluster.local
+        isDefault: false
+        editable: false
+
 testFramework:
   enabled: false

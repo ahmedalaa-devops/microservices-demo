@@ -4,4 +4,5 @@ kind: Kustomization
 resources:
   - loki/application.yaml
   - grafana/application.yaml
+  - prometheus/application.yaml
   - fluent-bit/application.yaml
