@@ -17,3 +17,14 @@ spec:
     server: https://kubernetes.default.svc
     namespace: argocd
 
+  syncPolicy:
+    automated:
+      enabled: true
+      prune: false
+      selfHeal: true
+
+  syncPolicy:
+    automated:
+      enabled: true
+      prune: false
+      selfHeal: true

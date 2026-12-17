@@ -20,3 +20,7 @@ spec:
     syncOptions:
       - CreateNamespace=true
 
+    automated:
+      enabled: true
+      prune: false
+      selfHeal: true
